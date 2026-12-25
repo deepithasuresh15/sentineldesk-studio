@@ -1,0 +1,74 @@
+name: SentinelDesk verification
+
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Tests need no write access, secrets, provider credentials, or live telemetry.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-tests:
+    name: Python ${{ matrix.python }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11']
+        include:
+          - os: ubuntu-latest
+            python: '3.12'
+    steps:
+      # Verified official action release commits.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.lock.txt
+      - name: Install pinned Python dependencies
+        run: python -m pip install -r requirements.lock.txt
+      - name: Check dependencies
+        run: python -m pip check
+      - name: Run synthetic evaluation, API and authentication tests
+        run: python -m unittest discover -s tests -v
+
+  browser-smoke:
+    name: Browser smoke / desktop and mobile
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements.lock.txt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install -r requirements.lock.txt
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check JavaScript and install pinned Chromium
+        run: |
+          node --check sentineldesk/static/app.js
+          npx --no-install playwright-core install --with-deps chromium
+      - name: Run isolated browser workflows
+        run: python scripts/run_browser_smoke.py

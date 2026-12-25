@@ -83,7 +83,21 @@ With the evaluation feature merged:
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-Browser smoke tests require Node, Chrome and Playwright Core; run against a newly initialized *separate* temporary SQLite database, not the live demo. Set `SENTINEL_TEST_MODE=true`, `SENTINELDESK_DB` to a new temporary path, and launch the app on port 8111. In another terminal use `npm install`, set `SENTINEL_TEST_URL=http://127.0.0.1:8111`, set `CHROMIUM_PATH` to your installed Chrome executable, then `npm run test:ui`. The test refuses to mutate the live port. Desktop and mobile workflows cover setup, sign-in, dashboard, manual state, filters, scenarios, runbooks, evaluation, profile, sign-out and sign-in again. Seventeen automated Python tests cover normal workflows, invalid/expired sessions, password and token storage, invalid cross-origin/CSRF mutations, and lockout.
+Browser smoke tests require Node.js 20+ and a Chromium-compatible browser. Install the locked test dependency, then use the disposable browser runner:
+
+```powershell
+npm ci --ignore-scripts
+npx --no-install playwright-core install chromium
+.\.venv\Scripts\python.exe scripts/run_browser_smoke.py
+```
+
+On macOS/Linux, replace the Windows Python executable with `.venv/bin/python`. To use an existing Chrome installation instead of downloading Chromium, set `CHROMIUM_PATH` to its executable before running the script. The runner automatically allocates a separate loopback port and temporary SQLite database, verifies test-mode health, strips live database/model environment settings, runs the desktop/mobile browser workflow, and stops its own server. It never uses the live demo port or real account.
+
+### Continuous integration
+
+[SentinelDesk verification](https://github.com/deepithasuresh15/sentineldesk-studio/actions/workflows/ci.yml) runs on feature-branch pushes, pull requests and main. The workflow verifies locked dependencies and Python tests on Windows and Linux, Python 3.11/3.12, plus an isolated Chromium desktop/mobile job on Linux. The workflow uses pinned official actions, read-only repository permissions and no model credentials.
+
+Twenty-one automated Python tests cover synthetic evaluation, API validation, authentication/session security, and smoke-runner isolation. Browser workflows cover setup, sign-in, dashboard, manual state, filters, scenarios, runbooks, evaluation, profile and sign-out/sign-in again. Hosted workflow results are reported by GitHub Actions, not assumed from local tests.
 
 The Dockerfile is an optional starting point; Docker was unavailable on the development laptop, so the container was not verified. For local only, bind any published container port to loopback. SQLite is implemented; PostgreSQL is a potential extension, not part of this release.
 
