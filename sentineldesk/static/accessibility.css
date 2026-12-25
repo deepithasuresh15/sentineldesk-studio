@@ -1,0 +1,19 @@
+/* Keyboard, touch, and user-preferred contrast refinements. */
+:focus-visible { outline: 3px solid #e0f0ff; outline-offset: 3px; }
+.incident-link:focus-visible { outline-offset: 4px; text-decoration: underline; }
+.workspace-footer, .metric-caption, .tiny, .panel-foot small { color: #b1c7d9; }
+.nav-toggle, .close-dialog { min-height: 44px; min-width: 44px; }
+@media (prefers-contrast: more) {
+  :root { --muted: #d1e0ef; --border: #9ab8d3; }
+  .panel, .metric, .table-wrap, input, select, textarea, .badge { border-color: #9ab8d3; }
+  small, .eyebrow, .chart-note span, .metric-caption { color: #d1e0ef; }
+}
+@media (forced-colors: active) {
+  button, .badge, .panel, .metric, .hero, .sidebar, .table-wrap, .nav { border: 1px solid CanvasText; }
+  .nav.active { border: 3px solid Highlight; color: HighlightText; background: Highlight; }
+  .nav.active span { color: HighlightText; }
+  .skip-link:focus { background: Canvas; color: CanvasText; border: 2px solid Highlight; }
+  svg { forced-color-adjust: auto; }
+  .status-dot, .timeline-dot { background: CanvasText; }
+  :focus-visible { outline: 3px solid Highlight; }
+}
