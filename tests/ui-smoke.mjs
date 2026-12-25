@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {randomBytes} from 'node:crypto';
+const password=randomBytes(24).toString('hex');
 const {chromium}=await import(process.env.PLAYWRIGHT_CORE_MODULE||'playwright-core');
 const base=process.env.SENTINEL_TEST_URL;
 if(!base||!base.startsWith('http://127.0.0.1:')||new URL(base).port==='8100')throw Error('Provide a separate isolated loopback test URL (not the live demo port 8100).');
@@ -10,7 +12,12 @@ fs.mkdirSync('screenshots',{recursive:true});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:960}});
  page.setDefaultTimeout(10000); const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(base);await page.getByRole('heading',{name:'Security operations',exact:true}).waitFor();await page.getByRole('heading',{name:'Security snapshot'}).waitFor();
+ await page.goto(base);await page.getByRole('heading',{name:'Create your local account'}).waitFor();
+ await page.screenshot({path:'screenshots/sign-in.png',fullPage:true});
+ await page.getByLabel('Display name').fill('Demo Analyst');
+ await page.getByLabel('Password',{exact:true}).fill(password);
+ await page.getByRole('button',{name:'Create account & sign in'}).click();
+ await page.getByRole('heading',{name:'Security operations',exact:true}).waitFor();await page.getByRole('heading',{name:'Security snapshot'}).waitFor();
  await page.screenshot({path:'screenshots/overview.png',fullPage:true});
  await page.getByRole('button',{name:/Open incident INC-/}).first().click();
  await page.getByRole('heading',{name:'Incident timeline'}).waitFor();
@@ -44,10 +51,26 @@ try{
  await page.getByRole('button',{name:'Evaluation lab',exact:true}).click();
  await page.getByText('6 / 6',{exact:true}).waitFor();
  await page.screenshot({path:'screenshots/evaluation.png',fullPage:true});
+ await page.getByRole('button',{name:'My account',exact:true}).click();
+ await page.getByRole('heading',{name:'Demo Analyst',exact:true}).waitFor();
+ await page.screenshot({path:'screenshots/account.png',fullPage:true});
+ await page.getByRole('button',{name:'Sign out of this session'}).click();
+ await page.getByRole('heading',{name:'Welcome back'}).waitFor();
+ assert.equal(await page.evaluate(async()=> (await fetch('/api/dashboard')).status),401);
+ await page.screenshot({path:'screenshots/login.png',fullPage:true});
+ await page.getByLabel('Display name').fill('Demo Analyst');
+ await page.getByLabel('Password',{exact:true}).fill(password);
+ await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByRole('heading',{name:'Security snapshot'}).waitFor();
  assert.deepEqual(errors,[]);
  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
    mobile.on('pageerror',e=>errors.push(e.message));await mobile.goto(base);
+   await mobile.getByRole('heading',{name:'Welcome back'}).waitFor();
+   await mobile.screenshot({path:'screenshots/mobile-login.png',fullPage:true});
+   await mobile.getByLabel('Display name').fill('Demo Analyst');
+   await mobile.getByLabel('Password',{exact:true}).fill(password);
+   await mobile.getByRole('button',{name:'Sign in',exact:true}).click();
    await mobile.getByRole('heading',{name:'Security snapshot'}).waitFor();
    assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
    await mobile.screenshot({path:'screenshots/mobile.png',fullPage:true});
