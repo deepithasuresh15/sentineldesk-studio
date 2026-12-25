@@ -4,6 +4,8 @@ A defensive, AI-assisted security operations portfolio project. Investigate simu
 
 ![SentinelDesk dashboard showing demo incident metrics and severity charts](docs/preview/overview.png)
 
+![Custom local sign-in screen with warm ivory and plum theme](docs/preview/login.png)
+
 ## What it does
 
 - **SOC overview:** data-driven KPIs, severity distribution, seven-day event chart, source breakdown and incident queue.
@@ -12,6 +14,7 @@ A defensive, AI-assisted security operations portfolio project. Investigate simu
 - **Cited copilot:** lexical retrieval over curated runbooks plus event evidence; offline brief works without a model or API key.
 - **Optional AI:** explicitly enabled local Ollama or compatible chat API summary grounded in selected synthetic evidence. Model-generated citations are checked; failure falls back to evidence-only.
 - **Evaluation lab:** predefined known synthetic positive/negative fixtures, expected vs actual severity and retrieval relevance (available with the evaluation feature).
+- **Local account:** first-run display name and user-chosen password, salted PBKDF2-SHA256 hashing, expiring opaque sessions hashed at rest, HttpOnly/SameSite cookies, session revocation and authenticated API access.
 - **Responsive interface:** keyboard navigation, visible focus, accessible labels, reduced-motion and high-contrast support.
 
 ![Incident detail with a rule-based score, activity timeline and cited brief](docs/preview/incident-detail.png)
@@ -59,12 +62,13 @@ Open <http://localhost:8100>. On Windows, after setup, double-click `Open-Sentin
 
 ### Try the demo
 
-1. Review the dashboard's five initial cases and 27 synthetic events.
-2. Open an incident. Review the risk score's reasons and chronology.
-3. Ask for a cited brief and expand its source cards. This uses offline lexical retrieval by default.
-4. Update the case to investigating; add a synthetic review note.
-5. Load another controlled scenario, then search the event explorer.
-6. Run the Evaluation lab (when evaluation feature is included) to see known-case regression results.
+1. On first opening, choose a display name and a unique password (minimum 12 characters). Do not reuse another account password. No default password or email is required.
+2. Review the dashboard's five initial cases and 27 synthetic events.
+3. Open an incident. Review the risk score's reasons and chronology.
+4. Ask for a cited brief and expand its source cards. This uses offline lexical retrieval by default.
+5. Update the case to investigating; add a synthetic review note.
+6. Load another controlled scenario, then search the event explorer.
+7. Run the Evaluation lab (when evaluation feature is included) to see known-case regression results.
 
 ## Optional model configuration
 
@@ -79,13 +83,13 @@ With the evaluation feature merged:
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-Browser smoke tests require Node, Chrome and Playwright Core; run against a newly initialized *separate* temporary SQLite database, not the live demo. Set `SENTINEL_TEST_MODE=true`, `SENTINELDESK_DB` to a new temporary path, and launch the app on port 8111. In another terminal use `npm install`, set `SENTINEL_TEST_URL=http://127.0.0.1:8111`, set `CHROMIUM_PATH` to your installed Chrome executable, then `npm run test:ui`. The test refuses to mutate the live port. Desktop and mobile workflows are covered.
+Browser smoke tests require Node, Chrome and Playwright Core; run against a newly initialized *separate* temporary SQLite database, not the live demo. Set `SENTINEL_TEST_MODE=true`, `SENTINELDESK_DB` to a new temporary path, and launch the app on port 8111. In another terminal use `npm install`, set `SENTINEL_TEST_URL=http://127.0.0.1:8111`, set `CHROMIUM_PATH` to your installed Chrome executable, then `npm run test:ui`. The test refuses to mutate the live port. Desktop and mobile workflows cover setup, sign-in, dashboard, manual state, filters, scenarios, runbooks, evaluation, profile, sign-out and sign-in again. Seventeen automated Python tests cover normal workflows, invalid/expired sessions, password and token storage, invalid cross-origin/CSRF mutations, and lockout.
 
 The Dockerfile is an optional starting point; Docker was unavailable on the development laptop, so the container was not verified. For local only, bind any published container port to loopback. SQLite is implemented; PostgreSQL is a potential extension, not part of this release.
 
 ## Scope and safety
 
-All data is synthetic. This is not a SIEM, real threat detector, endpoint agent, production SOC, or automated response tool. There is no network scanner, attack functionality, live log ingestion, account integration, or real-world remediation. Scoring is deterministic and illustrative, **not** ML accuracy or threat probability. The evidence-only mode is retrieval, not LLM generation. The browser demo has no authentication and must stay local. Production use would require authorized telemetry, authentication/roles, secure data handling, validated rules, monitoring and qualified human review.
+All data is synthetic. This is not a SIEM, real threat detector, endpoint agent, production SOC, or automated response tool. There is no network scanner, attack functionality, live log ingestion, account integration, or real-world remediation. Scoring is deterministic and illustrative, **not** ML accuracy or threat probability. The evidence-only mode is retrieval, not LLM generation. The browser demo has one local account and must stay local. Access uses 600,000-round salted PBKDF2-SHA256, random 8-hour sessions stored as hashes, HttpOnly/SameSite=Strict cookies, same-origin custom request headers, CSRF tokens for authenticated mutations, and a temporary login cooldown after repeated failures. HTTP loopback is not HTTPS; the Secure cookie flag is used only on HTTPS. Setup creates the single account once. There is no self-service password reset, email verification, multi-user authorization or production identity provider; keep a private backup of your local database and do not expose the server. Production use would require authorized telemetry, authentication/roles, secure data handling, validated rules, monitoring and qualified human review.
 
 See [LEARN.md](LEARN.md) for a guided project walkthrough.
 

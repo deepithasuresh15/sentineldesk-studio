@@ -24,3 +24,7 @@
 On a new branch, extend a benign synthetic fixture and its expected result, add a chart that queries existing case data, improve keyboard labels, or compare lexical retrieval to a small embedding index on synthetic runbooks. Write a test before each change. Do not add live monitoring or real security data to the demo.
 
 Be ready to explain these files and demonstrate the offline workflow before describing the project in interviews.
+
+## Local authentication
+
+Read auth.py and the request middleware in app.py. Explain how a salt and slow PBKDF2 password derivation differ from storing a password, why opaque sessions are hashed at rest, expiration and logout revocation, and how a custom request header and CSRF token protect mutations. The account setup is single-user and local-only; never claim this is production-grade identity management.

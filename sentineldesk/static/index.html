@@ -8,10 +8,23 @@
 <link rel="stylesheet" href="/static/styles.css">
 <link rel="stylesheet" href="/static/accessibility.css">
 <link rel="stylesheet" href="/static/watchfloor.css">
+<link rel="stylesheet" href="/static/account.css">
 </head>
 <body>
 <a class="skip-link" href="#workspace">Skip to workspace</a>
-<div class="shell">
+<section id="auth-screen" class="auth-screen" aria-label="SentinelDesk account access" hidden>
+  <div class="auth-story">
+    <div class="auth-mark"><span aria-hidden="true">◆</span> SentinelDesk<span class="brand-point">.</span></div>
+    <div class="auth-orbit" aria-hidden="true"><svg viewBox="0 0 420 330" fill="none"><defs><pattern id="auth-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#b28ba6" stroke-opacity=".2"/></pattern></defs><rect x="35" y="15" width="350" height="300" rx="26" fill="url(#auth-grid)" stroke="#947088"/><g stroke="#c7a5b5" stroke-opacity=".65"><circle cx="210" cy="165" r="127"/><circle cx="210" cy="165" r="96" stroke-dasharray="4 6"/><path d="M83 165h254M210 38v254M120 75l180 180M120 255 300 75"/></g><path d="m210 79 58 23v64c0 41-30 73-58 87-29-14-58-46-58-87v-64z" fill="#51364d" stroke="#f5d8bb" stroke-width="3"/><path d="m183 165 20 20 39-45" stroke="#e8b594" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="294" cy="68" r="7" fill="#dba179"/><circle cx="130" cy="259" r="6" fill="#afccae"/><path d="M60 104h33M60 111h24M326 245h34M332 252h24" stroke="#e9c5aa" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <span class="auth-kicker">PRIVATE LOCAL WORKSPACE</span><h1>Clarity amid<br><em>the signals.</em></h1><p>A thoughtful incident response studio for evidence-led investigation and human review. All events are synthetic.</p>
+    <div class="auth-features"><span>✓ Local account</span><span>◎ Explainable triage</span><span>◇ Cited evidence</span></div>
+  </div>
+  <div class="auth-access"><div class="auth-card"><span class="eyebrow">SENTINELDESK / SECURE LOCAL ACCESS</span><h2 id="auth-title">Sign in</h2><p id="auth-intro">Enter your local account details to continue.</p>
+  <div id="auth-error" role="alert" class="error" hidden></div>
+  <form id="auth-form" class="stack"><label for="auth-name">Display name</label><input id="auth-name" name="display_name" maxlength="60" minlength="2" autocomplete="username" required placeholder="Your name"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" maxlength="128" autocomplete="current-password" required placeholder="Your password"><p id="auth-hint" class="tiny"></p><button id="auth-submit" type="submit">Sign in</button></form>
+  <div class="auth-foot"><span aria-hidden="true">◇</span><p>One private local account. No email, default credentials or cloud sign-in required. Do not reuse a real account password.</p></div></div><small>SentinelDesk · Defensive security portfolio lab</small></div>
+</section>
+<div class="shell" id="app-shell" hidden>
 <button class="mobile-overlay" id="mobile-overlay" aria-label="Close navigation" hidden></button>
 <aside class="sidebar" id="sidebar">
   <div class="brand"><div class="brand-icon"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 5 32 10v11c0 7-5 12-12 15C13 33 8 28 8 21V10l12-5Z" stroke="currentColor" stroke-width="2.5"/><path d="m13 20 5 5 9-11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>SentinelDesk<span>.</span></strong><small>INCIDENT RESPONSE STUDIO</small></div></div>
@@ -23,11 +36,11 @@
     <button class="nav" data-view="runbooks"><span aria-hidden="true">▤</span>Runbook library</button>
     <button class="nav" data-view="evaluation"><span aria-hidden="true">✓</span>Evaluation lab</button>
   </nav>
-  <div class="sidebar-note"><span class="status-dot"></span><div><b>Simulation workspace</b><p>Local synthetic security records only. No live monitoring or automatic remediation.</p></div></div>
-  <footer class="sidebar-footer"><span class="avatar">S</span><div><b>Demo analyst</b><small>Local training mode</small></div></footer>
+  <button class="nav account-nav" data-view="account"><span aria-hidden="true">◇</span>My account</button><div class="sidebar-note"><span class="status-dot"></span><div><b>Simulation workspace</b><p>Local synthetic security records only. No live monitoring or automatic remediation.</p></div></div>
+  <footer class="sidebar-footer"><span class="avatar">S</span><div><b id="profile-name">Local analyst</b><small>Local training mode</small></div></footer>
 </aside>
 <main class="workspace" id="workspace" tabindex="-1">
-  <header class="topbar"><button type="button" id="nav-toggle" class="nav-toggle secondary" aria-label="Open navigation" aria-expanded="false">☰</button><div><span class="eyebrow">DEFENSIVE SECURITY / PORTFOLIO LAB</span><h1 id="page-title">Security operations</h1></div><div class="top-actions"><span class="demo-pill"><i></i> SYNTHETIC DATA</span><button class="secondary" id="refresh" type="button">↻ Refresh</button><button id="scenario-open" type="button">＋ Load scenario</button></div></header>
+  <header class="topbar"><button type="button" id="nav-toggle" class="nav-toggle secondary" aria-label="Open navigation" aria-expanded="false">☰</button><div><span class="eyebrow">DEFENSIVE SECURITY / PORTFOLIO LAB</span><h1 id="page-title">Security operations</h1></div><div class="top-actions"><span class="demo-pill"><i></i> SYNTHETIC DATA</span><button class="secondary" id="refresh" type="button">↻ Refresh</button><button id="scenario-open" type="button">＋ Load scenario</button><button class="secondary" id="sign-out" type="button">Sign out</button></div></header>
   <div id="notice" class="notice" role="status" hidden></div>
   <div id="error" class="error" role="alert" hidden></div>
   <section id="content" aria-live="polite"><div class="panel loading">Loading the local workspace...</div></section>

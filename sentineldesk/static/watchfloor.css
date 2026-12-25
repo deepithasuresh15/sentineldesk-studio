@@ -20,3 +20,5 @@ input,select,textarea{background:#fffaf4;border-color:#d7c1b5;color:#3e2d3b;box-
 @media(max-width:350px){.source-list{grid-template-columns:1fr}.donut-wrap{grid-template-columns:105px 1fr}.donut{width:105px;height:105px}}
 @media(prefers-contrast:more){:root{--muted:#4c3445;--border:#8c685e}.panel,.metric,.table-wrap,input,select,textarea,.badge{border-color:#987c72}small,.eyebrow,.chart-note span,.metric-caption{color:#573a4c}.sidebar small,.sidebar .workspace-label{color:#f5dfd7}}
 @media(forced-colors:active){.panel,.hero,.metric,.sidebar,.badge,button,.nav,input,select,textarea{border:1px solid CanvasText}.nav.active{border:3px solid Highlight;color:HighlightText;background:Highlight}.nav.active span{color:HighlightText}.skip-link:focus{background:Canvas;color:CanvasText;border:2px solid Highlight}.status-dot,.timeline-dot{background:CanvasText}:focus-visible{outline:3px solid Highlight}}
+
+.brand small{font-size:8px;letter-spacing:1.15px}.brand strong{font-size:19px}

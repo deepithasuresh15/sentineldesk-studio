@@ -1,16 +1,16 @@
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const labels={overview:'Security operations',incidents:'Incident queue',events:'Event explorer',runbooks:'Runbook library',evaluation:'Evaluation lab'};
+const labels={overview:'Security operations',incidents:'Incident queue',events:'Event explorer',runbooks:'Runbook library',evaluation:'Evaluation lab',account:'My account'};
 const sevColors={critical:'#b85662',high:'#c68447',medium:'#aa7b9d',low:'#6d9b7f',info:'#9f8885'};
 const familyNames={identity:'Identity',endpoint:'Endpoint',data:'Data access',cloud:'Cloud',email:'Email',benign:'Routine',general:'General'};
 const statuses=['open','investigating','contained','resolved'];
-const state={view:'overview',dashboard:null,config:null,scenarios:[],runbooks:[],selected:null,detail:null,detailSeq:0,incidentFilters:{q:'',severity:'',status:''},eventFilters:{q:'',family:'',source:''},runbookFilter:{q:'',family:''}};
+const state={auth:null,view:'overview',dashboard:null,config:null,scenarios:[],runbooks:[],selected:null,detail:null,detailSeq:0,incidentFilters:{q:'',severity:'',status:''},eventFilters:{q:'',family:'',source:''},runbookFilter:{q:'',family:''}};
 const fmt=(v)=>v?new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(v))+' UTC':'—';
 const nice=v=>String(v||'').replace(/[_-]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 function badge(v){return '<span class="badge '+esc(v)+'">'+esc(nice(v))+'</span>'}
 function notify(message,error=false){const el=$(error?'#error':'#notice');el.textContent=message;el.hidden=false;clearTimeout(el._timer);el._timer=setTimeout(()=>el.hidden=true,7000)}
 function loading(){return '<div class="panel loading">Loading synthetic workspace…</div>'}
-async function api(url,method='GET',body){const r=await fetch('/api'+url,{method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({detail:'Unexpected server response'}));if(!r.ok)throw new Error(typeof data.detail==='string'?data.detail:'Invalid request. Check the fields and try again.');return data}
+async function api(url,method='GET',body){const headers={'Content-Type':'application/json','X-Sentinel-Request':'1'};if(state.auth?.csrf)headers['X-CSRF-Token']=state.auth.csrf;const r=await fetch('/api'+url,{method,headers,credentials:'same-origin',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({detail:'Unexpected server response'}));if(!r.ok){if(r.status===401&&!url.startsWith('/auth/'))showAuth({configured:true,authenticated:false});throw new Error(typeof data.detail==='string'?data.detail:'Invalid request. Check the fields and try again.')}return data}
 function panelHead(kicker,title,desc=''){return '<div class="panel-head"><div><span class="eyebrow">'+esc(kicker)+'</span><h2>'+esc(title)+'</h2>'+(desc?'<p>'+esc(desc)+'</p>':'')+'</div></div>'}
 function selectOptions(items,value,allLabel='All'){return '<option value="">'+esc(allLabel)+'</option>'+items.map(x=>{const [v,t]=Array.isArray(x)?x:[x,nice(x)];return '<option value="'+esc(v)+'"'+(value===v?' selected':'')+'>'+esc(t)+'</option>'}).join('')}
 function metric(icon,label,value,caption,tone=''){return '<article class="metric '+tone+'"><div class="metric-top"><span class="metric-icon" aria-hidden="true">'+icon+'</span><small>'+esc(label)+'</small></div><strong>'+esc(value)+'</strong><span class="metric-caption">'+esc(caption)+'</span></article>'}
@@ -77,15 +77,21 @@ async function renderEvaluation(){
  const data=await api('/evaluation');if(state.view!=='evaluation')return;
  $('#content').innerHTML='<section class="hero"><div class="hero-copy"><span class="hero-kicker"><i class="status-dot"></i> EVALUATION / SYNTHETIC FIXTURES</span><h2>Check the evidence.<br><em>Measure what is verified.</em></h2><p>Known fixtures test correlation, severity, negative controls and relevant runbook retrieval. These outcomes are regression checks, not real-world detection accuracy.</p></div><div class="score-card"><small>Fixture results</small><strong>'+data.passed+' / '+data.total+'</strong><small>Expected synthetic scenarios passed</small></div></section><section class="panel">'+panelHead('DETERMINISTIC EVALUATION','Fixture report',data.note)+'<div class="table-wrap"><table><thead><tr><th>Case</th><th>Expected / observed incidents</th><th>Expected / observed score</th><th>Severity</th><th>Result</th></tr></thead><tbody>'+data.cases.map(c=>'<tr><td><b>'+esc(nice(c.id))+'</b></td><td>'+c.expected_count+' / '+c.actual_count+'</td><td>'+esc(c.expected_score??'—')+' / '+esc(c.actual_score??'—')+'</td><td>'+esc(c.actual_severity?nice(c.actual_severity):'No case')+'</td><td>'+badge(c.passed?'resolved':'open')+' <small>'+(c.passed?'Passed':'Needs review')+'</small></td></tr>').join('')+'</tbody></table></div><p class="callout">These tests use separate in-memory fixture objects and do not modify your local incident database or call any model.</p></section>'
 }
+function renderAccount(){const a=state.auth;$('#content').innerHTML='<section class="panel profile-panel"><div class="profile-monogram">'+esc(a.display_name.slice(0,1).toUpperCase())+'</div><div><span class="eyebrow">PRIVATE LOCAL ACCOUNT</span><h2>'+esc(a.display_name)+'</h2><p>Local analyst · Signed in</p><p>Account created: '+esc(new Date(a.created_at*1000).toLocaleDateString())+'</p><p>Session expires: '+esc(new Date(a.expires_at*1000).toLocaleString())+'</p></div></section><section class="panel">'+panelHead('SESSION CONTROLS','Account security','Your local account uses a salted password hash, an expiring HttpOnly session cookie and request verification. No email or external account is linked.')+'<p>Data remains local synthetic records. Sign out when leaving a shared device.</p><button type="button" data-logout>Sign out of this session</button></section>'}
+function showAuth(a){state.auth=null;state.view='overview';state.dashboard=null;state.detail=null;state.selected=null;state.config=null;state.detailSeq++;$('#content').innerHTML='';$('#app-shell').hidden=true;$('#auth-screen').hidden=false;$('#auth-form').reset();$('#auth-error').hidden=true;$('#auth-title').textContent=a.configured?'Welcome back':'Create your local account';$('#auth-intro').textContent=a.configured?'Sign in to your private local incident workspace.':'Set up your account once. Your name and password stay on this device.';$('#auth-submit').textContent=a.configured?'Sign in':'Create account & sign in';$('#auth-form').dataset.mode=a.configured?'login':'setup';$('#auth-password').minLength=a.configured?1:12;$('#auth-password').autocomplete=a.configured?'current-password':'new-password';$('#auth-hint').textContent=a.configured?'Use the display name and password chosen at setup.':'Choose a unique password of at least 12 characters.';$('#auth-name').focus()}
+async function enterWorkspace(a){state.auth=a;$('#profile-name').textContent=a.display_name;$('.avatar').textContent=a.display_name.slice(0,1).toUpperCase();$('#auth-form').reset();$('#auth-screen').hidden=true;$('#app-shell').hidden=false;state.view='overview';await refresh()}
+async function authStart(){try{const a=await api('/auth/state');if(a.authenticated)await enterWorkspace(a);else showAuth(a)}catch(e){showAuth({configured:true});$('#auth-error').textContent=e.message;$('#auth-error').hidden=false}}
+async function signOut(){try{await api('/auth/logout','POST',{});showAuth({configured:true})}catch(e){notify(e.message,true)}}
 function mobileOpen(open){$('#sidebar').classList.toggle('open',open);$('#mobile-overlay').hidden=!open;$('#nav-toggle').setAttribute('aria-expanded',String(open))}
 async function navigate(view,selected=null){
  if(!labels[view])return;state.view=view;if(selected)state.selected=selected;
  $('#page-title').textContent=labels[view];document.querySelectorAll('.nav[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  mobileOpen(false);$('#content').innerHTML=loading();
- try{if(view==='overview')$('#content').innerHTML=overview();else if(view==='incidents')await renderIncidents();else if(view==='events')await renderEvents();else if(view==='evaluation')await renderEvaluation();else renderRunbooks()}catch(e){notify(e.message,true);$('#content').innerHTML='<section class="panel empty">Unable to load this view.</section>'}
+ try{if(view==='overview')$('#content').innerHTML=overview();else if(view==='incidents')await renderIncidents();else if(view==='events')await renderEvents();else if(view==='evaluation')await renderEvaluation();else if(view==='account')renderAccount();else renderRunbooks()}catch(e){notify(e.message,true);$('#content').innerHTML='<section class="panel empty">Unable to load this view.</section>'}
 }
 async function refresh(){try{const [d,c,s,r]=await Promise.all([api('/dashboard'),api('/config'),api('/scenarios'),api('/runbooks')]);state.dashboard=d;state.config=c;state.scenarios=s.items;state.runbooks=r.items;await navigate(state.view)}catch(e){notify(e.message,true)}}
 document.addEventListener('click',e=>{
+ if(e.target.closest('#sign-out,[data-logout]')){signOut();return}
  const view=e.target.closest('[data-view]');if(view){navigate(view.dataset.view);return}
  const i=e.target.closest('[data-incident]');if(i){navigate('incidents',i.dataset.incident);return}
  if(e.target.closest('#nav-toggle')){mobileOpen(!$('#sidebar').classList.contains('open'));return}
@@ -98,7 +104,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')mobileOpen(false)});
 document.addEventListener('submit',async e=>{
  const f=e.target;if(!f.id)return;e.preventDefault();const data=Object.fromEntries(new FormData(f));const button=f.querySelector('[type=submit]');if(button)button.disabled=true;
  try{
- if(f.id==='incident-filters'){state.incidentFilters=data;await renderIncidents()}
+ if(f.id==='auth-form'){try{const a=await api('/auth/'+f.dataset.mode,'POST',data);await enterWorkspace(a)}catch(err){$('#auth-error').textContent=err.message;$('#auth-error').hidden=false}}
+ else if(f.id==='incident-filters'){state.incidentFilters=data;await renderIncidents()}
  else if(f.id==='event-filters'){state.eventFilters=data;await renderEvents()}
  else if(f.id==='runbook-filters'){state.runbookFilter=data;renderRunbooks()}
  else if(f.id==='status-form'){await api('/incidents/'+encodeURIComponent(state.selected)+'/status','POST',data);state.dashboard=await api('/dashboard');notify('Demo incident state saved. No external action was executed.');await renderIncidents()}
@@ -106,4 +113,4 @@ document.addEventListener('submit',async e=>{
  else if(f.id==='scenario-form'){const id=$('#scenario-select').value;const result=await api('/scenarios/'+encodeURIComponent(id),'POST',{});$('#scenario-dialog').close();state.dashboard=await api('/dashboard');notify(result.added+' synthetic events added to the local demo.');state.incidentFilters={q:result.asset,severity:'',status:''};await navigate('incidents')}
  }catch(err){notify(err.message,true)}finally{if(button)button.disabled=false}
 });
-refresh();
+authStart();

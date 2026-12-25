@@ -1,4 +1,7 @@
 import json
+import secrets
+import sqlite3
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -47,6 +50,11 @@ class ApiTest(unittest.TestCase):
         self.temp = TemporaryDirectory()
         self.path = Path(self.temp.name) / "case.sqlite"
         self.client = TestClient(create_app(self.path, {"SENTINEL_AI_MODE": "evidence"}))
+        self.password = secrets.token_urlsafe(24)
+        self.client.headers.update({"X-Sentinel-Request":"1"})
+        result = self.client.post("/api/auth/setup",json={"display_name":"Demo Analyst","password":self.password})
+        self.assertEqual(result.status_code,201)
+        self.client.headers.update({"X-CSRF-Token":result.json()["csrf"]})
 
     def tearDown(self):
         self.client.close()
@@ -89,6 +97,8 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(result.status_code, 200)
         self.assertEqual(result.json()["status"], "investigating")
         with TestClient(create_app(self.path, {})) as same:
+            same.headers.update({"X-Sentinel-Request":"1"})
+            self.assertEqual(same.post("/api/auth/login",json={"display_name":"Demo Analyst","password":self.password}).status_code,200)
             detail = same.get("/api/incidents/" + case_id).json()
             self.assertEqual(detail["status"], "investigating")
             self.assertEqual(detail["history"][0]["note"], "Synthetic review")
@@ -157,3 +167,66 @@ class ApiTest(unittest.TestCase):
         result=self.client.get("/api/evaluation").json()
         self.assertEqual(result["passed"], 6)
         self.assertEqual(self.client.get("/api/dashboard").json()["total_events"],before)
+
+class AuthTest(unittest.TestCase):
+    def setUp(self):
+        self.temp=TemporaryDirectory()
+        self.path=Path(self.temp.name)/"auth.sqlite"
+        self.client=TestClient(create_app(self.path,{}))
+        self.client.headers.update({"X-Sentinel-Request":"1"})
+        self.password=secrets.token_urlsafe(24)
+        self.credentials={"display_name":"Demo Analyst","password":self.password}
+
+    def tearDown(self):
+        self.client.close()
+        self.temp.cleanup()
+
+    def setup_account(self):
+        r=self.client.post("/api/auth/setup",json=self.credentials)
+        self.assertEqual(r.status_code,201)
+        return r
+
+    def test_protected_reads_and_setup_once(self):
+        self.assertEqual(self.client.get("/api/dashboard").status_code,401)
+        self.assertEqual(self.client.get("/api/auth/state").json(),{"configured":False,"authenticated":False})
+        self.assertEqual(self.client.post("/api/auth/setup",json={**self.credentials,"password":"short"}).status_code,422)
+        r=self.setup_account()
+        cookie=r.headers["set-cookie"].lower()
+        self.assertIn("httponly",cookie)
+        self.assertIn("samesite=strict",cookie)
+        self.assertEqual(self.client.get("/api/dashboard").status_code,200)
+        self.assertEqual(self.client.post("/api/auth/setup",json=self.credentials).status_code,409)
+
+    def test_csrf_and_cross_origin_denied(self):
+        r=self.setup_account()
+        self.assertEqual(self.client.post("/api/scenarios/identity").status_code,403)
+        h={"X-CSRF-Token":r.json()["csrf"]}
+        self.assertEqual(self.client.post("/api/scenarios/identity",headers={**h,"Origin":"http://unrelated.invalid"}).status_code,403)
+        self.assertEqual(self.client.post("/api/scenarios/identity",headers=h).status_code,201)
+
+    def test_hashed_storage_logout_and_login(self):
+        r=self.setup_account()
+        token=self.client.cookies.get("sentineldesk_session")
+        with sqlite3.connect(self.path) as db:
+            salt,digest=db.execute("SELECT salt,password_hash FROM local_account").fetchone()
+            stored=db.execute("SELECT token_hash FROM local_sessions").fetchone()[0]
+        self.assertEqual(len(salt),32)
+        self.assertEqual(len(digest),64)
+        self.assertNotEqual(digest,self.password)
+        self.assertNotEqual(stored,token)
+        self.assertEqual(self.client.post("/api/auth/logout",headers={"X-CSRF-Token":r.json()["csrf"]}).status_code,200)
+        self.assertEqual(self.client.get("/api/dashboard").status_code,401)
+        self.client.cookies.set("sentineldesk_session",token)
+        self.assertEqual(self.client.get("/api/dashboard").status_code,401)
+        self.client.cookies.clear()
+        self.assertEqual(self.client.post("/api/auth/login",json={**self.credentials,"password":"wrong"}).status_code,401)
+        self.assertEqual(self.client.post("/api/auth/login",json=self.credentials).status_code,200)
+
+    def test_expired_session_and_failed_attempts(self):
+        self.setup_account()
+        with sqlite3.connect(self.path) as db:
+            db.execute("UPDATE local_sessions SET expires_at=?",(int(time.time())-1,))
+        self.assertEqual(self.client.get("/api/dashboard").status_code,401)
+        for _ in range(5):
+            self.assertEqual(self.client.post("/api/auth/login",json={**self.credentials,"password":"wrong"}).status_code,401)
+        self.assertEqual(self.client.post("/api/auth/login",json=self.credentials).status_code,429)
