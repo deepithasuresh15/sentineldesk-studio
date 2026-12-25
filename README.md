@@ -4,7 +4,7 @@ A defensive, AI-assisted security operations portfolio project. Investigate simu
 
 ![SentinelDesk dashboard showing demo incident metrics and severity charts](docs/preview/overview.png)
 
-![Custom local sign-in screen with warm ivory and plum theme](docs/preview/login.png)
+![Custom local sign-in screen with soft lavender, white and muted pink theme](docs/preview/login.png)
 
 ## What it does
 
