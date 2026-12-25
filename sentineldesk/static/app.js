@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const labels={overview:'Security operations',incidents:'Incident queue',events:'Event explorer',runbooks:'Runbook library'};
+const labels={overview:'Security operations',incidents:'Incident queue',events:'Event explorer',runbooks:'Runbook library',evaluation:'Evaluation lab'};
 const sevColors={critical:'#f48c99',high:'#f2b96a',medium:'#a7cbea',low:'#81c9af',info:'#91a6b9'};
 const familyNames={identity:'Identity',endpoint:'Endpoint',data:'Data access',cloud:'Cloud',email:'Email',benign:'Routine',general:'General'};
 const statuses=['open','investigating','contained','resolved'];
@@ -38,7 +38,7 @@ async function renderIncidents(){
  const q=new URLSearchParams(Object.entries(state.incidentFilters).filter(([,v])=>v!==''));const result=await api('/incidents?'+q);
  if(state.view!=='incidents')return;
  let items=result.items;if(!items.some(i=>i.id===state.selected))state.selected=items[0]?.id||null;
- $('#content').innerHTML='<section class="panel">'+panelHead('DEMO CASE MANAGEMENT','Incident queue','Search or filter cases, then select an incident to investigate.')+filters()+'<p class="tiny">'+result.count+' matching cases</p>'+queueTable(items)+'</section><div id="incident-detail">'+(state.selected?loading():'<div class="panel empty">Select an incident to see its evidence.</div>')+'</div>';
+ $('#content').innerHTML='<section class="panel">'+panelHead('DEMO CASE MANAGEMENT','Incident queue','Search or filter cases, then select an incident to investigate.')+filters()+'<p class="tiny">'+result.count+' matching '+(result.count===1?'case':'cases')+'</p>'+queueTable(items)+'</section><div id="incident-detail">'+(state.selected?loading():'<div class="panel empty">Select an incident to see its evidence.</div>')+'</div>';
  if(state.selected)await loadDetail(state.selected);
 }
 function incidentDetail(d){
@@ -73,12 +73,16 @@ function renderRunbooks(){
  const f=state.runbookFilter,q=f.q.toLowerCase().trim();const items=state.runbooks.filter(r=>(!f.family||r.family===f.family)&&(!q||(r.title+' '+r.keywords+' '+r.excerpt).toLowerCase().includes(q)));
  $('#content').innerHTML='<section class="panel">'+panelHead('CURATED DEFENSIVE REFERENCES','Runbook library','Human-reviewed triage guidance. The assistant retrieves relevant excerpts and never executes actions.')+'<form id="runbook-filters" class="filters"><label>Search runbooks<input name="q" value="'+esc(f.q)+'" placeholder="e.g. identity evidence"></label><label>Family<select name="family">'+selectOptions(Object.entries(familyNames).filter(x=>x[0]!=='benign'),f.family,'All families')+'</select></label><button type="submit" class="secondary">Filter runbooks</button></form><div class="runbook-grid">'+(items.length?items.map(r=>'<article class="runbook"><div><span class="ref">'+esc(r.id)+'</span><span class="subtle-chip">'+esc(familyNames[r.family])+'</span></div><h3>'+esc(r.title)+'</h3><p>'+esc(r.excerpt)+'</p><small>Suggested review: '+esc(r.action)+'</small></article>').join(''):'<div class="empty">No matching runbooks.</div>')+'</div></section>'
 }
+async function renderEvaluation(){
+ const data=await api('/evaluation');if(state.view!=='evaluation')return;
+ $('#content').innerHTML='<section class="hero"><div class="hero-copy"><span class="hero-kicker"><i class="status-dot"></i> EVALUATION / SYNTHETIC FIXTURES</span><h2>Check the evidence.<br><em>Measure what is verified.</em></h2><p>Known fixtures test correlation, severity, negative controls and relevant runbook retrieval. These outcomes are regression checks, not real-world detection accuracy.</p></div><div class="score-card"><small>Fixture results</small><strong>'+data.passed+' / '+data.total+'</strong><small>Expected synthetic scenarios passed</small></div></section><section class="panel">'+panelHead('DETERMINISTIC EVALUATION','Fixture report',data.note)+'<div class="table-wrap"><table><thead><tr><th>Case</th><th>Expected / observed incidents</th><th>Expected / observed score</th><th>Severity</th><th>Result</th></tr></thead><tbody>'+data.cases.map(c=>'<tr><td><b>'+esc(nice(c.id))+'</b></td><td>'+c.expected_count+' / '+c.actual_count+'</td><td>'+esc(c.expected_score??'—')+' / '+esc(c.actual_score??'—')+'</td><td>'+esc(c.actual_severity?nice(c.actual_severity):'No case')+'</td><td>'+badge(c.passed?'resolved':'open')+' <small>'+(c.passed?'Passed':'Needs review')+'</small></td></tr>').join('')+'</tbody></table></div><p class="callout">These tests use separate in-memory fixture objects and do not modify your local incident database or call any model.</p></section>'
+}
 function mobileOpen(open){$('#sidebar').classList.toggle('open',open);$('#mobile-overlay').hidden=!open;$('#nav-toggle').setAttribute('aria-expanded',String(open))}
 async function navigate(view,selected=null){
  if(!labels[view])return;state.view=view;if(selected)state.selected=selected;
  $('#page-title').textContent=labels[view];document.querySelectorAll('.nav[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  mobileOpen(false);$('#content').innerHTML=loading();
- try{if(view==='overview')$('#content').innerHTML=overview();else if(view==='incidents')await renderIncidents();else if(view==='events')await renderEvents();else renderRunbooks()}catch(e){notify(e.message,true);$('#content').innerHTML='<section class="panel empty">Unable to load this view.</section>'}
+ try{if(view==='overview')$('#content').innerHTML=overview();else if(view==='incidents')await renderIncidents();else if(view==='events')await renderEvents();else if(view==='evaluation')await renderEvaluation();else renderRunbooks()}catch(e){notify(e.message,true);$('#content').innerHTML='<section class="panel empty">Unable to load this view.</section>'}
 }
 async function refresh(){try{const [d,c,s,r]=await Promise.all([api('/dashboard'),api('/config'),api('/scenarios'),api('/runbooks')]);state.dashboard=d;state.config=c;state.scenarios=s.items;state.runbooks=r.items;await navigate(state.view)}catch(e){notify(e.message,true)}}
 document.addEventListener('click',e=>{

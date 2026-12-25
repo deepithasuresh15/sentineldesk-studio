@@ -1,0 +1,11 @@
+{
+  "name": "sentineldesk-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:ui": "node tests/ui-smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
