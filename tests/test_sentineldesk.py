@@ -2,6 +2,7 @@ import json
 import secrets
 import sqlite3
 import time
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -207,7 +208,7 @@ class AuthTest(unittest.TestCase):
     def test_hashed_storage_logout_and_login(self):
         r=self.setup_account()
         token=self.client.cookies.get("sentineldesk_session")
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             salt,digest=db.execute("SELECT salt,password_hash FROM local_account").fetchone()
             stored=db.execute("SELECT token_hash FROM local_sessions").fetchone()[0]
         self.assertEqual(len(salt),32)
@@ -224,7 +225,7 @@ class AuthTest(unittest.TestCase):
 
     def test_expired_session_and_failed_attempts(self):
         self.setup_account()
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE local_sessions SET expires_at=?",(int(time.time())-1,))
         self.assertEqual(self.client.get("/api/dashboard").status_code,401)
         for _ in range(5):
