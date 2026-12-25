@@ -1,0 +1,50 @@
+[
+  {
+    "id": "identity-cluster",
+    "scenario": "identity",
+    "expected_count": 1,
+    "expected_family": "identity",
+    "expected_score": 100,
+    "expected_severity": "critical"
+  },
+  {
+    "id": "endpoint-correlation",
+    "scenario": "endpoint",
+    "expected_count": 1,
+    "expected_family": "endpoint",
+    "expected_score": 90,
+    "expected_severity": "critical"
+  },
+  {
+    "id": "data-review",
+    "scenario": "data",
+    "expected_count": 1,
+    "expected_family": "data",
+    "expected_score": 73,
+    "expected_severity": "high"
+  },
+  {
+    "id": "cloud-review",
+    "scenario": "cloud",
+    "expected_count": 1,
+    "expected_family": "cloud",
+    "expected_score": 68,
+    "expected_severity": "high"
+  },
+  {
+    "id": "email-report",
+    "scenario": "email",
+    "expected_count": 1,
+    "expected_family": "email",
+    "expected_score": 37,
+    "expected_severity": "medium"
+  },
+  {
+    "id": "routine-negative-control",
+    "scenario": "routine",
+    "expected_count": 0,
+    "expected_family": null,
+    "expected_score": null,
+    "expected_severity": null
+  }
+]

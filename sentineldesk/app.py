@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .copilot import build_brief, load_runbooks, public_config
 from .fixtures import SCENARIOS
+from .evaluation import run_evaluation
 from .store import Store
 
 STATIC = Path(__file__).with_name("static")
@@ -56,7 +57,7 @@ def create_app(database_path=None, environ=None):
 
     @app.get("/api/health")
     def health():
-        return {"ok": True, "app": "SentinelDesk", "storage": "sqlite", "synthetic": True}
+        return {"ok": True, "app": "SentinelDesk", "storage": "sqlite", "synthetic": True, "test_mode": env.get("SENTINEL_TEST_MODE") == "true"}
 
     @app.get("/api/config")
     def config():
@@ -95,6 +96,10 @@ def create_app(database_path=None, environ=None):
                q: str = Query(default="", max_length=100), limit: int = Query(default=200, ge=1, le=200)):
         rows = store.events(family, source, q, limit)
         return {"items": rows, "count": len(rows)}
+
+    @app.get("/api/evaluation")
+    def evaluation():
+        return run_evaluation()
 
     @app.get("/api/runbooks")
     def runbooks():
