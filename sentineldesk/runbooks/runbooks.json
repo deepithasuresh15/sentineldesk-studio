@@ -1,0 +1,130 @@
+[
+  {
+    "id": "RB-01",
+    "family": "identity",
+    "title": "Identity event verification",
+    "keywords": "identity sign-in authentication MFA account timeline",
+    "excerpt": "Compare the reported identity warnings with authorized identity logs and confirm the account, timestamps, and approved context. Treat the alert as a lead, not proof of compromise.",
+    "action": "Verify the identity warnings against approved logs and account context."
+  },
+  {
+    "id": "RB-02",
+    "family": "identity",
+    "title": "Preserve identity evidence",
+    "keywords": "identity evidence preserve chronology login incident",
+    "excerpt": "Keep relevant timestamps, event identifiers and approved audit records. Record what is known and what is still uncertain; do not alter evidence.",
+    "action": "Preserve the relevant identity event records and chronology."
+  },
+  {
+    "id": "RB-03",
+    "family": "identity",
+    "title": "Identity escalation and review",
+    "keywords": "identity escalation account owner containment authorization",
+    "excerpt": "Notify the authorized identity/security owner for review. Any change to account access or sessions requires an approved human decision and documented scope.",
+    "action": "Escalate the case to the authorized identity owner for a containment decision."
+  },
+  {
+    "id": "RB-04",
+    "family": "endpoint",
+    "title": "Endpoint alert triage",
+    "keywords": "endpoint protection detection quarantine integrity",
+    "excerpt": "Confirm the reported endpoint alert in approved monitoring records. Compare the device label, alert time, and protection outcome; avoid executing unknown files or interpreting a detection as confirmed harm.",
+    "action": "Verify the endpoint detection and quarantine status through approved monitoring records."
+  },
+  {
+    "id": "RB-05",
+    "family": "endpoint",
+    "title": "Preserve endpoint evidence",
+    "keywords": "endpoint evidence alert preservation integrity timeline",
+    "excerpt": "Record alert identifiers, timestamps, asset labels and already-reported protection status. Preserve evidence in accordance with the organization's procedures.",
+    "action": "Preserve the endpoint alert context and evidence identifiers."
+  },
+  {
+    "id": "RB-06",
+    "family": "endpoint",
+    "title": "Endpoint escalation",
+    "keywords": "endpoint escalation human review approved containment",
+    "excerpt": "Refer the incident to the authorized endpoint/security team. Human approval is required for any isolation, containment, recovery, or operational change.",
+    "action": "Refer the endpoint case to the responsible security owner for review."
+  },
+  {
+    "id": "RB-07",
+    "family": "data",
+    "title": "Data access context check",
+    "keywords": "data access anomaly DLP privacy records owner",
+    "excerpt": "Compare the synthetic data-policy alert with approved access metadata and expected business activity. Confirm which authorized data owner can validate the context.",
+    "action": "Review the data-access context with the authorized data owner."
+  },
+  {
+    "id": "RB-08",
+    "family": "data",
+    "title": "Data evidence handling",
+    "keywords": "data evidence privacy DLP policy records",
+    "excerpt": "Preserve relevant approved audit metadata without copying or exposing sensitive document contents. Record uncertainty and keep access restricted.",
+    "action": "Preserve DLP and access metadata while minimizing data exposure."
+  },
+  {
+    "id": "RB-09",
+    "family": "data",
+    "title": "Data incident escalation",
+    "keywords": "data escalation privacy legal policy incident",
+    "excerpt": "Escalate to designated security and privacy stakeholders when data-policy concerns warrant human investigation. Follow the organization's notification and containment approval process.",
+    "action": "Escalate to the designated security/privacy owner if review confirms concern."
+  },
+  {
+    "id": "RB-10",
+    "family": "cloud",
+    "title": "Cloud change verification",
+    "keywords": "cloud policy access privilege scope change",
+    "excerpt": "Compare the reported policy deviation with approved change records, authorized ownership and intended scope. Do not assume an unexpected change is malicious.",
+    "action": "Check the reported policy change against the approved change record."
+  },
+  {
+    "id": "RB-11",
+    "family": "cloud",
+    "title": "Cloud evidence preservation",
+    "keywords": "cloud audit evidence policy metadata timeline",
+    "excerpt": "Record the relevant change timestamp, affected synthetic asset and approved audit context. Preserve evidence without altering the policy.",
+    "action": "Preserve the policy-change audit metadata and timeline."
+  },
+  {
+    "id": "RB-12",
+    "family": "cloud",
+    "title": "Approved cloud response review",
+    "keywords": "cloud escalation change approval rollback review",
+    "excerpt": "Escalate a disputed policy change to the responsible cloud/security owner. Any policy adjustment or rollback must be reviewed, authorized, and performed by qualified staff.",
+    "action": "Request the responsible owner’s review and approval before any policy change."
+  },
+  {
+    "id": "RB-13",
+    "family": "email",
+    "title": "Suspicious message validation",
+    "keywords": "email suspicious message phishing report gateway",
+    "excerpt": "Review the existing report and mail-gateway alert using authorized evidence. Do not follow an untrusted message link or interact with unknown content.",
+    "action": "Review the reported message through approved security reporting channels."
+  },
+  {
+    "id": "RB-14",
+    "family": "email",
+    "title": "Preserve message report metadata",
+    "keywords": "email evidence reported metadata gateway block",
+    "excerpt": "Preserve the report identifier, timing and existing gateway result. Do not copy sensitive message content unnecessarily.",
+    "action": "Preserve the report metadata and recorded gateway outcome."
+  },
+  {
+    "id": "RB-15",
+    "family": "email",
+    "title": "Email security escalation",
+    "keywords": "email escalation human review mail security",
+    "excerpt": "Contact the authorized email security team for review and follow the approved incident procedures. The demo never sends messages or changes mail settings.",
+    "action": "Escalate the report to the responsible email security team."
+  },
+  {
+    "id": "RB-16",
+    "family": "general",
+    "title": "Human-reviewed incident lifecycle",
+    "keywords": "incident status response documentation human approval",
+    "excerpt": "Record observations, distinguish evidence from assumptions, assign a responsible authorized reviewer, and document decisions. Demo status labels do not execute or represent real-world remediation.",
+    "action": "Record evidence and uncertainty, and make the next decision through authorized human review."
+  }
+]

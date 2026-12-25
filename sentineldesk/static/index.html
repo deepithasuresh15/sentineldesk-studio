@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>SentinelDesk | Incident Response Studio</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#workspace">Skip to workspace</a>
+<div class="shell">
+<button class="mobile-overlay" id="mobile-overlay" aria-label="Close navigation" hidden></button>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-icon"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 5 32 10v11c0 7-5 12-12 15C13 33 8 28 8 21V10l12-5Z" stroke="currentColor" stroke-width="2.5"/><path d="m13 20 5 5 9-11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>SentinelDesk<span>.</span></strong><small>INCIDENT RESPONSE STUDIO</small></div></div>
+  <div class="workspace-label">OPERATIONS</div>
+  <nav aria-label="Primary">
+    <button class="nav active" data-view="overview" aria-current="page"><span aria-hidden="true">◫</span>Overview</button>
+    <button class="nav" data-view="incidents"><span aria-hidden="true">◎</span>Incident queue</button>
+    <button class="nav" data-view="events"><span aria-hidden="true">≋</span>Event explorer</button>
+    <button class="nav" data-view="runbooks"><span aria-hidden="true">▤</span>Runbook library</button>
+  </nav>
+  <div class="sidebar-note"><span class="status-dot"></span><div><b>Simulation workspace</b><p>Local synthetic security records only. No live monitoring or automatic remediation.</p></div></div>
+  <footer class="sidebar-footer"><span class="avatar">S</span><div><b>Demo analyst</b><small>Local training mode</small></div></footer>
+</aside>
+<main class="workspace" id="workspace" tabindex="-1">
+  <header class="topbar"><button type="button" id="nav-toggle" class="nav-toggle secondary" aria-label="Open navigation" aria-expanded="false">☰</button><div><span class="eyebrow">DEFENSIVE SECURITY / PORTFOLIO LAB</span><h1 id="page-title">Security operations</h1></div><div class="top-actions"><span class="demo-pill"><i></i> SYNTHETIC DATA</span><button class="secondary" id="refresh" type="button">↻ Refresh</button><button id="scenario-open" type="button">＋ Load scenario</button></div></header>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <div id="error" class="error" role="alert" hidden></div>
+  <section id="content" aria-live="polite"><div class="panel loading">Loading the local workspace...</div></section>
+  <footer class="workspace-footer"><span>SentinelDesk 1.0 · Local defensive portfolio demonstration</span><span>Rule-based triage · Human-reviewed responses</span></footer>
+</main>
+</div>
+<dialog id="scenario-dialog">
+  <div class="dialog-head"><div><span class="eyebrow">CONTROLLED SIMULATION</span><h2>Load synthetic scenario</h2></div><button class="secondary close-dialog" type="button" data-close-dialog aria-label="Close dialog">×</button></div>
+  <p>Load a predefined set of fake security events into this local SQLite demo. No real logs, devices, network scanning or external response actions are involved.</p>
+  <form id="scenario-form"><label for="scenario-select">Choose a scenario</label><select id="scenario-select" required></select><div class="dialog-actions"><button type="button" class="secondary" data-close-dialog>Cancel</button><button type="submit">Load synthetic events</button></div></form>
+</dialog>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

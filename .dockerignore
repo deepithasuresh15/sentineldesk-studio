@@ -1,0 +1,10 @@
+.venv
+.git
+data
+screenshots
+*.log
+.env
+.env.*
+__pycache__
+*.pyc
+node_modules
